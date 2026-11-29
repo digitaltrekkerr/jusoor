@@ -72,6 +72,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePickImageTooltip => 'اختيار صورة';
 
   @override
+  String get homeCameraError => 'الكاميرا غير متاحة على هذا الجهاز.';
+
+  @override
+  String get homeCaptureImageTooltip => 'التقاط بالكاميرا';
+
+  @override
   String get homeUploadFileTooltip => 'رفع ملف';
 
   @override

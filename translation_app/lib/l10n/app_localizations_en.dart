@@ -72,6 +72,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePickImageTooltip => 'Pick image';
 
   @override
+  String get homeCameraError => 'Camera unavailable on this device.';
+
+  @override
+  String get homeCaptureImageTooltip => 'Capture with camera';
+
+  @override
   String get homeUploadFileTooltip => 'Upload file';
 
   @override

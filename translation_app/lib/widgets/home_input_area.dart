@@ -15,6 +15,7 @@ class InputArea extends StatefulWidget {
   final Uint8List? imageBytes;
   final int wordCount;
   final VoidCallback onPickImage;
+  final VoidCallback onCaptureImage;
   final VoidCallback onUploadFile;
   final VoidCallback onRemoveImage;
   final ValueChanged<String> onTextChanged;
@@ -25,6 +26,7 @@ class InputArea extends StatefulWidget {
     required this.imageBytes,
     required this.wordCount,
     required this.onPickImage,
+    required this.onCaptureImage,
     required this.onUploadFile,
     required this.onRemoveImage,
     required this.onTextChanged,
@@ -205,6 +207,12 @@ class InputAreaState extends State<InputArea> {
               ),
             ),
             const Spacer(),
+            IconButton.outlined(
+              icon: const Icon(Icons.photo_camera_outlined, size: 20),
+              tooltip: l10n.homeCaptureImageTooltip,
+              onPressed: widget.onCaptureImage,
+            ),
+            const SizedBox(width: 4),
             IconButton.outlined(
               icon: const Icon(Icons.image_outlined, size: 20),
               tooltip: l10n.homePickImageTooltip,

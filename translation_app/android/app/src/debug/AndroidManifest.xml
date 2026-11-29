@@ -4,4 +4,9 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Debug builds talk to a loopback stub server in the integration tests
+         (http://127.0.0.1:<port>). Cleartext stays a debug-only allowance:
+         release builds keep the platform default and only https is reachable. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

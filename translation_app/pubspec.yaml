@@ -1,5 +1,5 @@
 name: translation_app
-version: 0.1.12+2022
+version: 0.1.12+2023
 resolution: workspace
 
 publish_to: 'none'
@@ -44,6 +44,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   integration_test:
     sdk: flutter
+  image_picker_platform_interface: ^2.11.1
 
 flutter:
   uses-material-design: true

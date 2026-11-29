@@ -106,7 +106,17 @@
     "description": "Tooltip for the pick-image icon button."
   },
 
-  "homeUploadFileTooltip": "Upload file",
+      "homeCameraError": "Camera unavailable on this device.",
+  "@homeCameraError": {
+    "description": "Snackbar shown when the camera cannot be opened."
+  },
+
+"homeCaptureImageTooltip": "Capture with camera",
+  "@homeCaptureImageTooltip": {
+    "description": "Tooltip for the capture-with-camera icon button."
+  },
+
+"homeUploadFileTooltip": "Upload file",
   "@homeUploadFileTooltip": {
     "description": "Tooltip for the upload-file icon button."
   },

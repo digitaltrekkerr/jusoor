@@ -224,6 +224,18 @@ abstract class AppLocalizations {
   /// **'Pick image'**
   String get homePickImageTooltip;
 
+  /// Snackbar shown when the camera cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable on this device.'**
+  String get homeCameraError;
+
+  /// Tooltip for the capture-with-camera icon button.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture with camera'**
+  String get homeCaptureImageTooltip;
+
   /// Tooltip for the upload-file icon button.
   ///
   /// In en, this message translates to:

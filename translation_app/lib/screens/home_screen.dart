@@ -251,16 +251,72 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _handlePickImage() async {
-    final picker = ImagePicker();
-    final xFile = await picker.pickImage(
+    final xFile = await _pickWithPicker(
       source: ImageSource.gallery,
       maxWidth: 1920,
       maxHeight: 1080,
       imageQuality: 85,
     );
-
     if (xFile == null) return;
+    await _applyPickedImage(xFile);
+  }
 
+  /// Captures a photo with the device camera and translates it immediately.
+  ///
+  /// The capture never reaches the gallery: `image_picker` hands back a file
+  /// inside the app's cache directory, and it is read into memory here and
+  /// dropped with the widget. The only copy that outlives the screen is the
+  /// base64 payload of the request.
+  Future<void> _handleCaptureImage() async {
+    final xFile = await _pickWithPicker(
+      source: ImageSource.camera,
+      maxWidth: 1920,
+      maxHeight: 1080,
+      imageQuality: 85,
+      preferredCameraDevice: CameraDevice.rear,
+    );
+    if (xFile == null) return;
+    await _applyPickedImage(xFile);
+    if (!mounted) return;
+    await _handleTranslate();
+  }
+
+  /// Opens [source] and returns the picked file, or `null` when the picker
+  /// fails or the user backs out.
+  ///
+  /// A device with no camera app throws from the picker itself; that must
+  /// surface as a message, not an unhandled exception in the button handler.
+  Future<XFile?> _pickWithPicker({
+    required ImageSource source,
+    required double maxWidth,
+    required double maxHeight,
+    required int imageQuality,
+    CameraDevice? preferredCameraDevice,
+  }) async {
+    try {
+      return await ImagePicker().pickImage(
+        source: source,
+        maxWidth: maxWidth,
+        maxHeight: maxHeight,
+        imageQuality: imageQuality,
+        preferredCameraDevice: preferredCameraDevice ?? CameraDevice.rear,
+      );
+    } catch (e) {
+      debugPrint('[HomeScreen] image pick failed ($source): $e');
+      if (mounted && source == ImageSource.camera) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).homeCameraError),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+      return null;
+    }
+  }
+
+  /// Reads [xFile] into the input as the image to translate.
+  Future<void> _applyPickedImage(XFile xFile) async {
     final bytes = await xFile.readAsBytes();
     final extension = xFile.name.split('.').last.toLowerCase();
     await _setImage(bytes, _mimeTypeFromExtension(extension));
@@ -497,6 +553,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 imageBytes: _imageBytes,
                 wordCount: _wordCount,
                 onPickImage: _handlePickImage,
+                onCaptureImage: _handleCaptureImage,
                 onUploadFile: _handleUploadFile,
                 onRemoveImage: () {
                   setState(() {

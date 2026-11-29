@@ -106,7 +106,17 @@
     "description": "تلميح أيقونة اختيار صورة."
   },
 
-  "homeUploadFileTooltip": "رفع ملف",
+      "homeCameraError": "الكاميرا غير متاحة على هذا الجهاز.",
+  "@homeCameraError": {
+    "description": "رسالة تظهر عندما يتعذر فتح الكاميرا."
+  },
+
+"homeCaptureImageTooltip": "التقاط بالكاميرا",
+  "@homeCaptureImageTooltip": {
+    "description": "تلميح أيقونة الالتقاط بالكاميرا."
+  },
+
+"homeUploadFileTooltip": "رفع ملف",
   "@homeUploadFileTooltip": {
     "description": "تلميح أيقونة رفع ملف."
   },

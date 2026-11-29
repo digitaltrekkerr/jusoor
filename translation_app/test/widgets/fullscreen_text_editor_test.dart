@@ -25,6 +25,7 @@ class _ShellState extends State<_Shell> {
       imageBytes: null,
       wordCount: wordCount,
       onPickImage: () {},
+      onCaptureImage: () {},
       onUploadFile: () {},
       onRemoveImage: () {},
       onTextChanged: (v) {
