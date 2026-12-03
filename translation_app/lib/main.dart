@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/app_localizations.dart';
 import 'app.dart';
 import 'overlay/overlay_utils.dart';
+import 'overlay/region_picker.dart';
 import 'providers/settings_provider.dart';
 import 'providers/translation_provider.dart';
 import 'utils/image_payload.dart';
@@ -241,6 +242,13 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
   bool _isFullMode = false;
   int? _outputTextSizePx;
   bool _needsInitialDetection = true;
+
+  /// Captured screenshot waiting for the user to lasso a region; `null` when
+  /// the region layer is closed.
+  Uint8List? _regionImageBytes;
+
+  /// Template resolved before the capture, reused once the crop comes back.
+  PromptTemplate? _regionTemplate;
 
   /// Aborts the in-flight overlay translation HTTP request when the user
   /// taps cancel. Set per translation run; `null` when idle.
@@ -598,6 +606,81 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
         setState(() {
           _translatedText = 'Error: $e';
         });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _isCancelled = false;
+          _isCancelling = false;
+        });
+      }
+    }
+  }
+
+  /// Captures the screen, then hands it to the region layer for a lasso.
+  ///
+  /// The template is resolved *first*: a template that cannot translate
+  /// images should say so before the consent dialog and the lasso, not after.
+  void _handleRegionScreenshot() async {
+    if (_isCancelling) return;
+
+    final templateResult = await _overlayImageTemplate();
+    if (!mounted) return;
+    final error = templateResult.error;
+    if (error != null) {
+      setState(() => _translatedText = error);
+      return;
+    }
+
+    final bytes = await _captureScreenBytes();
+    if (!mounted) return;
+    if (bytes == null || bytes.isEmpty) {
+      setState(
+        () => _translatedText = 'Screen capture failed or was cancelled.',
+      );
+      return;
+    }
+
+    setState(() {
+      _translatedText = '';
+      _regionImageBytes = bytes;
+      _regionTemplate = templateResult.template;
+    });
+  }
+
+  void _cancelRegionSelection() {
+    setState(() {
+      _regionImageBytes = null;
+      _regionTemplate = null;
+    });
+  }
+
+  /// Translates the cropped region the region layer handed back.
+  void _handleRegionConfirm(Uint8List croppedPng) async {
+    final template = _regionTemplate;
+    setState(() {
+      _regionImageBytes = null;
+      _regionTemplate = null;
+      _translatedText = '';
+      _isCancelling = false;
+    });
+    if (template == null) return;
+
+    setState(() => _isLoading = true);
+    try {
+      final result = await _translateScreenImage(
+        croppedPng,
+        template: template,
+        historyInputText: 'Region translation',
+        sourceMimeType: 'image/png',
+      );
+      if (mounted) {
+        setState(() => _translatedText = result ?? '');
+      }
+    } catch (e) {
+      if (mounted && !_isCancelled) {
+        setState(() => _translatedText = 'Error: $e');
       }
     } finally {
       if (mounted) {
@@ -984,21 +1067,34 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
     return result;
   }
 
-  Future<String?> _performScreenshotTranslation(String targetLanguage) async {
+  /// Loads the overlay's image template, or the error to show instead.
+  ///
+  /// Runs before any capture so a misconfigured template never costs the user
+  /// a MediaProjection consent dialog — and, in region mode, never costs them
+  /// a lasso.
+  Future<({PromptTemplate? template, String? error})>
+  _overlayImageTemplate() async {
     final prefs = await SharedPreferences.getInstance();
     final templateId = prefs.getString(_kSelectedOverlayTemplatePref);
 
     if (templateId == null) {
-      return 'Error: No overlay template selected. Please open app Settings to configure.';
+      return (
+        template: null,
+        error:
+            'Error: No overlay template selected. Please open app Settings to configure.',
+      );
     }
 
     final template = await loadTemplate(prefs, templateId);
     if (template == null) {
-      return 'Error: Overlay template not found.';
+      return (template: null, error: 'Error: Overlay template not found.');
     }
 
     if (!template.supportsImage) {
-      return 'Error: Selected template does not support image translation.';
+      return (
+        template: null,
+        error: 'Error: Selected template does not support image translation.',
+      );
     }
 
     // Same fixed-output-language guard as the text path and the IPC overlay
@@ -1006,47 +1102,68 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
     // so a template that bakes one into its prompt cannot be driven here.
     final fixedLanguageError = overlayTemplateGuardError(template);
     if (fixedLanguageError != null) {
-      return fixedLanguageError;
+      return (template: null, error: fixedLanguageError);
     }
 
+    return (template: template, error: null);
+  }
+
+  /// Captures the current screen (overlay hidden by the native service) and
+  /// returns it as JPEG bytes, or `null` when capture failed or was denied.
+  Future<Uint8List?> _captureScreenBytes() async {
     if (kDebugMode) {
       debugPrint('[Overlay] Requesting screenshot via service...');
     }
-    Uint8List? imageBytes;
 
     const screenshotChannel = MethodChannel('dev.flutter.org/screenshot');
 
     try {
       final result = await screenshotChannel
           .invokeMethod<Map<dynamic, dynamic>>('captureScreen');
-
-      if (result == null) {
-        return 'Screenshot failed: No result returned.';
-      }
-
-      final bytes = result['bytes'];
-      if (bytes is Uint8List) {
-        imageBytes = bytes;
-      } else if (bytes is List) {
-        imageBytes = Uint8List.fromList(bytes.cast<int>());
-      }
+      final bytes = result?['bytes'];
+      final captured = bytes is Uint8List
+          ? bytes
+          : bytes is List
+          ? Uint8List.fromList(bytes.cast<int>())
+          : null;
 
       if (kDebugMode) {
-        debugPrint(
-          '[Overlay] Screenshot taken: ${imageBytes?.length ?? 0} bytes',
-        );
+        debugPrint('[Overlay] Screenshot taken: ${captured?.length ?? 0} bytes');
       }
+      return captured;
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('[Overlay] Screenshot failed: $e\n$st');
       }
-      return 'Screenshot failed: $e';
+      return null;
     }
+  }
 
+  Future<String?> _performScreenshotTranslation(String targetLanguage) async {
+    final templateResult = await _overlayImageTemplate();
+    final error = templateResult.error;
+    if (error != null) return error;
+
+    final imageBytes = await _captureScreenBytes();
     if (imageBytes == null || imageBytes.isEmpty) {
       return 'Screenshot failed or was cancelled.';
     }
 
+    return _translateScreenImage(
+      imageBytes,
+      template: templateResult.template!,
+      historyInputText: 'Screenshot translation',
+    );
+  }
+
+  /// Sends one already-captured image through the overlay's vision template.
+  Future<String?> _translateScreenImage(
+    Uint8List imageBytes, {
+    required PromptTemplate template,
+    required String historyInputText,
+    String sourceMimeType = 'image/jpeg',
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
     final profile = await loadProfile(prefs, template.profileId);
     if (profile == null) {
       return 'Error: Profile not found for template.';
@@ -1067,7 +1184,7 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
     // OpenAI-compatible gateways would silently downscale.
     final prepared = await ImagePayloadPreparer.prepare(
       imageBytes,
-      mimeType: 'image/png',
+      mimeType: sourceMimeType,
     );
 
     final request = buildTemplateRequest(
@@ -1088,7 +1205,7 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
     if (result == null) return null; // cancelled
 
     _historyService.save(
-      inputText: 'Screenshot translation',
+      inputText: historyInputText,
       outputText: result,
       targetLanguage: _selectedLanguageName,
       inputType: 'screenshot',
@@ -1178,6 +1295,27 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
 
   @override
   Widget build(BuildContext context) {
+    final content = _buildCard(context);
+    final regionBytes = _regionImageBytes;
+    if (regionBytes == null) return content;
+
+    // The lasso layer covers the whole overlay window (not just the card), so
+    // the captured screen is shown at its real size under the finger.
+    return Stack(
+      children: [
+        Positioned.fill(child: content),
+        Positioned.fill(
+          child: RegionPicker(
+            imageBytes: regionBytes,
+            onCancel: _cancelRegionSelection,
+            onConfirm: _handleRegionConfirm,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCard(BuildContext context) {
     final isFull = _isFullMode;
 
     final cardContent = FocusScope(
@@ -1229,7 +1367,6 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
                   Row(
                     children: [
                       Expanded(
-                        flex: 5,
                         child: ElevatedButton.icon(
                           onPressed: !_isLoading
                               ? (_isCancelling ? null : _handleTranslate)
@@ -1238,17 +1375,19 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
                             _isCancelling
                                 ? Icons.hourglass_empty
                                 : (_isLoading ? Icons.close : Icons.translate),
-                            size: 16,
+                            size: 14,
                           ),
                           label: Text(
                             _isCancelling
                                 ? 'Cancelling...'
                                 : (_isLoading ? 'Cancel' : 'Translate'),
-                            style: const TextStyle(fontSize: 13),
+                            style: const TextStyle(fontSize: 11),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 4,
                               vertical: 10,
                             ),
                             backgroundColor: _primaryColor,
@@ -1261,38 +1400,64 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
                       Expanded(
-                        flex: 4,
                         child: OutlinedButton.icon(
                           onPressed: _isLoading && !_isCancelling
                               ? null
                               : _handleScreenshot,
-                          icon: const Icon(Icons.screenshot, size: 16),
+                          icon: const Icon(Icons.screenshot, size: 14),
                           label: const Text(
                             'Screenshot',
-                            style: TextStyle(fontSize: 13),
+                            style: TextStyle(fontSize: 11),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 4,
                               vertical: 10,
                             ),
                             foregroundColor: _onSurfaceColor,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
+                      // Region mode: capture, then let the user lasso the area
+                      // they actually want translated (Gemini's circle-screen
+                      // flow) instead of sending the whole screen.
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _isLoading && !_isCancelling
+                              ? null
+                              : _handleRegionScreenshot,
+                          icon: const Icon(Icons.crop_free, size: 14),
+                          label: const Text(
+                            'Region',
+                            style: TextStyle(fontSize: 11),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 10,
+                            ),
+                            foregroundColor: _onSurfaceColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
                       IconButton(
                         onPressed: _canClear ? _handleClear : null,
-                        icon: const Icon(Icons.cleaning_services, size: 20),
+                        icon: const Icon(Icons.cleaning_services, size: 18),
                         tooltip: 'Clear input and output',
                         style: IconButton.styleFrom(
                           backgroundColor: _surfaceContainerColor,
                           foregroundColor: _canClear
                               ? _onSurfaceColor
                               : _onSurfaceVariantColor,
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(8),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                             side: BorderSide(
