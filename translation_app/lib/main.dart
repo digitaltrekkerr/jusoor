@@ -751,10 +751,9 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
   /// when focus returns (native side) or when the sheet is done.
   Future<void> _setShareInProgress(bool active) async {
     try {
-      await _overlayChannel.invokeMethod(
-        'setShareInProgress',
-        {'active': active},
-      );
+      await _overlayChannel.invokeMethod('setShareInProgress', {
+        'active': active,
+      });
     } catch (e) {
       if (kDebugMode) {
         debugPrint('[Overlay] setShareInProgress failed: $e');
@@ -1128,7 +1127,9 @@ class _TranslatorOverlayContentState extends State<_TranslatorOverlayContent>
           : null;
 
       if (kDebugMode) {
-        debugPrint('[Overlay] Screenshot taken: ${captured?.length ?? 0} bytes');
+        debugPrint(
+          '[Overlay] Screenshot taken: ${captured?.length ?? 0} bytes',
+        );
       }
       return captured;
     } catch (e, st) {

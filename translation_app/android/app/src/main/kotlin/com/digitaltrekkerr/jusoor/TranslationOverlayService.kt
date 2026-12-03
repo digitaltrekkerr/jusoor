@@ -65,6 +65,7 @@ class TranslationOverlayService :
         private const val NOTIFICATION_ID = 8924
         private const val CACHED_TAG = "translationOverlayEngine"
         private const val SCREENSHOT_CHANNEL = "dev.flutter.org/screenshot"
+        private const val CONSENT_DISMISS_DELAY_MS = 700L
         private const val PROJECTION_RESULT_ACTION = "com.digitaltrekkerr.jusoor.PROJECTION_RESULT"
 
         /**
@@ -679,7 +680,14 @@ class TranslationOverlayService :
 
             Log.i(TAG, "MediaProjection created successfully")
             promoteToMediaProjectionType()
-            performCapture()
+            // The consent Activity is still finishing when the result lands, so
+            // capturing right now photographs the dialog itself — which then
+            // shows up as the "screenshot" the user selected a region from.
+            // Let the system tear it down first; the overlay stays invisible
+            // (alpha 0) for the whole wait, so nothing else is affected.
+            Handler(Looper.getMainLooper()).postDelayed({
+                performCapture()
+            }, CONSENT_DISMISS_DELAY_MS)
             Toast.makeText(this, "Screen capture enabled", Toast.LENGTH_SHORT).show()
         } else {
             Log.e(TAG, "MediaProjection permission denied")

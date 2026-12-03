@@ -142,12 +142,17 @@ class _RegionPickerState extends State<RegionPicker> {
 
     switch (_mode) {
       case _Mode.zoom:
-        final nextScale = clampScale(_gestureScale * details.scale, _fitScale);
-        // Keep the image point that was under the fingers anchored to them.
-        final anchor = (_gestureFocal - _gestureOffset) / _gestureScale;
+        final zoom = zoomAround(
+          startFocal: _gestureFocal,
+          currentFocal: details.localFocalPoint,
+          startScale: _gestureScale,
+          startOffset: _gestureOffset,
+          gestureScale: details.scale,
+          fitScale: _fitScale,
+        );
         setState(() {
-          _scale = nextScale;
-          _offset = details.localFocalPoint - anchor * nextScale;
+          _scale = zoom.scale;
+          _offset = zoom.offset;
         });
 
       case _Mode.draw:
@@ -160,7 +165,8 @@ class _RegionPickerState extends State<RegionPicker> {
         final corner = _corner;
         final base = _gestureRect;
         if (corner == null || base == null) return;
-        final delta = _toImage(details.localFocalPoint) - _toImage(_gestureFocal);
+        final delta =
+            _toImage(details.localFocalPoint) - _toImage(_gestureFocal);
         setState(() {
           _rect = resizeFromCorner(base, corner, delta, _imageSize);
         });
@@ -168,7 +174,8 @@ class _RegionPickerState extends State<RegionPicker> {
       case _Mode.move:
         final base = _gestureRect;
         if (base == null) return;
-        final delta = _toImage(details.localFocalPoint) - _toImage(_gestureFocal);
+        final delta =
+            _toImage(details.localFocalPoint) - _toImage(_gestureFocal);
         setState(() => _rect = moveInside(base, delta, _imageSize));
 
       case _Mode.idle:
@@ -304,18 +311,8 @@ class _RegionPickerState extends State<RegionPicker> {
       child: Stack(
         children: [
           Positioned.fill(child: child),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: _topBar(),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _bottomBar(),
-          ),
+          Positioned(left: 0, right: 0, top: 0, child: _topBar()),
+          Positioned(left: 0, right: 0, bottom: 0, child: _bottomBar()),
         ],
       ),
     );
@@ -326,24 +323,28 @@ class _RegionPickerState extends State<RegionPicker> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       color: Colors.black.withValues(alpha: 0.55),
-      child: Row(
-        children: [
-          const Icon(Icons.crop_free, color: Colors.white, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              hint,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
+      // The overlay window starts at y=0 under the status bar.
+      child: SafeArea(
+        bottom: false,
+        child: Row(
+          children: [
+            const Icon(Icons.crop_free, color: Colors.white, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                hint,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
             ),
-          ),
-          IconButton(
-            onPressed: _resetZoom,
-            icon: const Icon(Icons.fit_screen, color: Colors.white, size: 20),
-            tooltip: 'Fit to screen',
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          ),
-        ],
+            IconButton(
+              onPressed: _resetZoom,
+              icon: const Icon(Icons.fit_screen, color: Colors.white, size: 20),
+              tooltip: 'Fit to screen',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -364,9 +365,7 @@ class _RegionPickerState extends State<RegionPicker> {
                 label: const Text('Cancel', style: TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  side: BorderSide(
-                    color: Colors.white.withValues(alpha: 0.4),
-                  ),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.4)),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                 ),
               ),
@@ -435,11 +434,7 @@ class _RegionPainter extends CustomPainter {
 
     final selection = rect;
     if (selection != null) {
-      final viewRect = imageRectToView(
-        selection,
-        scale: scale,
-        offset: offset,
-      );
+      final viewRect = imageRectToView(selection, scale: scale, offset: offset);
       canvas.save();
       canvas.clipRRect(
         RRect.fromRectAndRadius(viewRect, const Radius.circular(12)),

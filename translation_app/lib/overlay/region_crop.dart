@@ -30,6 +30,21 @@ enum RegionCorner { topLeft, topRight, bottomRight, bottomLeft }
 double clampScale(double scale, double fitScale, {double maxFactor = 8}) =>
     scale.clamp(fitScale, fitScale * maxFactor);
 
+/// Zoom/pan transform for a pinch: the image point under the fingers at
+/// gesture start stays under them as they move.
+({double scale, Offset offset}) zoomAround({
+  required Offset startFocal,
+  required Offset currentFocal,
+  required double startScale,
+  required Offset startOffset,
+  required double gestureScale,
+  required double fitScale,
+}) {
+  final scale = clampScale(startScale * gestureScale, fitScale);
+  final anchor = (startFocal - startOffset) / startScale;
+  return (scale: scale, offset: currentFocal - anchor * scale);
+}
+
 /// View (screen) point → image pixel point.
 Offset viewToImage(Offset p, {required double scale, required Offset offset}) =>
     (p - offset) / scale;
@@ -52,11 +67,7 @@ Rect imageRectToView(
 /// least that many pixels on both axes while staying in bounds.
 ///
 /// The default grows nothing: cropping must cut exactly what the user drew.
-Rect normalizeSelection(
-  Rect rect,
-  Size image, {
-  double minSide = 0,
-}) {
+Rect normalizeSelection(Rect rect, Size image, {double minSide = 0}) {
   double clamp(double v, double limit) => v.clamp(0.0, limit);
 
   var left = clamp(rect.left, image.width);

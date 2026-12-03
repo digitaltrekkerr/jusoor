@@ -31,6 +31,42 @@ void main() {
     );
   });
 
+  test('zoomAround keeps the image point under the fingers anchored', () {
+    const startFocal = Offset(150, 200);
+    final start = fitContain(const Size(200, 400), const Size(300, 600));
+    final zoom = zoomAround(
+      startFocal: startFocal,
+      currentFocal: startFocal,
+      startScale: start.scale,
+      startOffset: start.offset,
+      gestureScale: 2,
+      fitScale: start.scale,
+    );
+    expect(zoom.scale, closeTo(start.scale * 2, 1e-9));
+    expect(
+      imageToView(
+        viewToImage(startFocal, scale: start.scale, offset: start.offset),
+        scale: zoom.scale,
+        offset: zoom.offset,
+      ),
+      offsetMoreOrLessEquals(startFocal),
+    );
+  });
+
+  test('zoomAround clamps a pinch-out to the fitted scale', () {
+    final start = fitContain(const Size(200, 400), const Size(300, 600));
+    final zoom = zoomAround(
+      startFocal: const Offset(150, 300),
+      currentFocal: const Offset(150, 300),
+      startScale: start.scale,
+      startOffset: start.offset,
+      gestureScale: 0.2,
+      fitScale: start.scale,
+    );
+    expect(zoom.scale, closeTo(start.scale, 1e-9));
+    expect(zoom.offset, offsetMoreOrLessEquals(start.offset));
+  });
+
   test('clampScale never zooms below the fit or past 8x of it', () {
     expect(clampScale(0.1, 0.5), 0.5);
     expect(clampScale(100, 0.5), 4.0);
@@ -63,10 +99,7 @@ void main() {
     const viewRect = Rect.fromLTRB(100, 200, 300, 400);
 
     test('grabs the corner under the finger', () {
-      expect(
-        hitCorner(viewRect, const Offset(104, 197)),
-        RegionCorner.topLeft,
-      );
+      expect(hitCorner(viewRect, const Offset(104, 197)), RegionCorner.topLeft);
       expect(
         hitCorner(viewRect, const Offset(296, 402)),
         RegionCorner.bottomRight,
