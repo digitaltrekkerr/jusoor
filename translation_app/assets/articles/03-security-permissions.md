@@ -77,7 +77,7 @@
 
 ## مصدر مفتوح: تحقق بنفسك
 
-كل ما سبق ليس دعوة للثقة العمياء. كود جسور متاح للمراجعة العامة بموجب رخصة MIT على GitHub: [github.com/digitaltrekkerr/jusoor](https://github.com/digitaltrekkerr/jusoor). اقرأه، راجعه، بل راسلنا إن وجدت ثغرة — لدينا سياسة إبلاغ أمني مخصصة ([SECURITY.md](https://github.com/digitaltrekkerr/jusoor/blob/main/SECURITY.md)) ونرحب بالملاحظات الأمنية المسؤولة.
+كل ما سبق ليس دعوة للثقة العمياء. كود جسور متاح للمراجعة العامة بموجب رخصة PolyForm غير التجارية 1.0.0 على GitHub: [github.com/digitaltrekkerr/jusoor](https://github.com/digitaltrekkerr/jusoor). اقرأه، راجعه، بل راسلنا إن وجدت ثغرة — لدينا سياسة إبلاغ أمني مخصصة ([SECURITY.md](https://github.com/digitaltrekkerr/jusoor/blob/main/SECURITY.md)) ونرحب بالملاحظات الأمنية المسؤولة.
 
 ## الخلاصة
 

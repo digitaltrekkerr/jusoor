@@ -77,7 +77,7 @@ Transparency also means stating what is *not* secret:
 
 ## Open source: verify it yourself
 
-None of the above is an invitation to blind trust. Jusoor's code is available for public review under the MIT license on GitHub: [github.com/digitaltrekkerr/jusoor](https://github.com/digitaltrekkerr/jusoor). Read it, review it — even contact us if you find a vulnerability; we have a dedicated security disclosure policy ([SECURITY.md](https://github.com/digitaltrekkerr/jusoor/blob/main/SECURITY.md)) and welcome responsible security reports.
+None of the above is an invitation to blind trust. Jusoor's code is available for public review under the PolyForm Noncommercial 1.0.0 license on GitHub: [github.com/digitaltrekkerr/jusoor](https://github.com/digitaltrekkerr/jusoor). Read it, review it — even contact us if you find a vulnerability; we have a dedicated security disclosure policy ([SECURITY.md](https://github.com/digitaltrekkerr/jusoor/blob/main/SECURITY.md)) and welcome responsible security reports.
 
 ## Summary
 

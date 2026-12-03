@@ -71,7 +71,7 @@ To enable the most powerful feature — the floating window above any app — re
 
 ## Download Jusoor and try it now
 
-Jusoor is completely free and open source, published under the MIT license, and any developer can review its code or contribute to it. Download it from the GitHub releases page:
+Jusoor is completely free and open source, published under the PolyForm Noncommercial 1.0.0 license (personal, non-commercial use), and any developer can review its code or contribute to it. Download it from the GitHub releases page:
 
 - Download from [GitHub Releases](https://github.com/digitaltrekkerr/jusoor/releases)
 

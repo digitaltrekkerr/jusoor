@@ -6,7 +6,7 @@
 
 **اقرأ هذا باللغة:** العربية · [English](README.md)
 
-[![الرخصة: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![الرخصة: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![المنصّة](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
 [![Dart](https://img.shields.io/badge/Dart-3.10%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
 [![نرحّب بالمساهمات](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -130,7 +130,7 @@ flutter run            # مع جهاز أو محاكٍ متصل
 
 ## الرخصة
 
-يُنشر المشروع بموجب رخصة [MIT](LICENSE).
+يُنشر المشروع بموجب [رخصة PolyForm غير التجارية 1.0.0](LICENSE): للاستخدام الشخصي غير التجاري فقط. أي استخدام تجاري أو إعادة بيع أو تضمين في منتج مدفوع يحتاج ترخيصاً كتابياً منفصلاً من صاحب الحقوق. يبقى الكود عاماً وقابلاً للقراءة، وتسمح الرخصة بدراسته وتعديله ومشاركته لأي غرض غير تجاري.
 
 ## الدعم 💜
 

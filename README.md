@@ -4,7 +4,7 @@
 
 **Read this in:** English · [Arabic](README.ar.md)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: PolyForm NC](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-orange.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?logo=android&logoColor=white)](https://www.android.com/)
 [![Dart](https://img.shields.io/badge/Dart-3.10%2B-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -132,7 +132,11 @@ reporting process in [SECURITY.md](SECURITY.md).
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [PolyForm Noncommercial License 1.0.0](LICENSE): personal,
+non-commercial use only. Commercial use, resale, or bundling into a paid
+product requires a separate written licence from the copyright holder. The
+source stays public and readable, and the license lets you study, modify and
+share it for any non-commercial purpose.
 
 ## Support 💜
 
