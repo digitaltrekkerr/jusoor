@@ -13,7 +13,8 @@ subtitles over any app using a floating overlay. The repo is a
 ## Getting started
 
 ```bash
-# Requires Flutter (Dart 3.10+) and melos
+# Requires Flutter 3.50.1+ (Dart 3.14), JDK 21 and melos. The Android build
+# needs Gradle 9.3.1+ / AGP 9.1.1+ — the wrapper is pinned, use it (`./gradlew`).
 dart pub global activate melos
 melos bootstrap
 
