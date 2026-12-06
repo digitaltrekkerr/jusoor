@@ -1,5 +1,5 @@
 name: translation_app
-version: 0.1.14+2028
+version: 0.1.14+2029
 resolution: workspace
 
 publish_to: 'none'
@@ -19,7 +19,7 @@ dependencies:
   share_plus: ^12.0.2
   image_picker: ^1.2.1
   path_provider: ^2.1.5
-  receive_sharing_intent: ^1.8.1
+  receive_sharing_intent: ^1.9.0
   
   # Internal packages
   translation_core:

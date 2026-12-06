@@ -1,3 +1,14 @@
+// Flutter plugins that pin their own compileSdk (flutter_overlay_window says 34)
+// cannot sit next to an AAR that demands 36. Lift every Android subproject to
+// the same level; the block goes away once the plugins' own pins do. Registered
+// before any subproject is evaluated, so `afterEvaluate` is still legal.
+subprojects {
+    afterEvaluate {
+        (extensions.findByName("android") as? com.android.build.gradle.BaseExtension)
+            ?.compileSdkVersion(36)
+    }
+}
+
 allprojects {
     repositories {
         google()
