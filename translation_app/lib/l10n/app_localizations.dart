@@ -713,7 +713,7 @@ abstract class AppLocalizations {
   /// Explanation of the screen-capture / MediaProjection permission.
   ///
   /// In en, this message translates to:
-  /// **'When you tap Screenshot in the overlay, Jusoor hides its own window and captures everything currently visible on the screen — including other apps — then sends that image to the translation provider you configured (e.g. OpenRouter/Gemini/OpenAI/custom) to translate the text in it. The image is not saved to your device; only the translated text is kept in History. Android shows a consent dialog before any capture, and capture stops when the overlay closes.'* Region mode works the same way but shows the capture full-screen for a lasso: draw around the area you want, drag any corner to adjust the selection, pinch to zoom, then confirm to translate only that region.*
+  /// **'When you tap Screenshot in the overlay, Jusoor hides its own window and captures everything currently visible on the screen — including other apps — then sends that image to the translation provider you configured (e.g. OpenRouter/Gemini/OpenAI/custom) to translate the text in it. The image is not saved to your device; only the translated text is kept in History. Android shows a consent dialog before any capture, and capture stops when the overlay closes. Region mode works the same way but shows the capture full-screen for a lasso: draw around the area you want, drag any corner to adjust the selection, pinch to zoom, then confirm to translate only that region.'**
   String get pagesPermissionScreenCaptureBody;
 
   /// Label for the Grant button on the screen-capture permission row.
