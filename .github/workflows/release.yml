@@ -17,6 +17,12 @@ name: Release
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a GitHub Release. false keeps the APKs as 1-day artifacts, for a test build the user installs first.'
+        type: choice
+        options: ["true", "false"]
+        default: "true"
 
 permissions:
   contents: write
@@ -119,7 +125,21 @@ jobs:
           done
           ls -la jusoor-*.apk
 
+      # `publish=false` is a manual test build: no release page entry, so nothing
+      # the update checker or the user's downloads can pick up by accident.
+      - name: Keep the APKs as a 1-day artifact (publish=false)
+        if: ${{ inputs.publish == 'false' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jusoor-test-${{ github.run_number }}
+          path: |
+            jusoor-armeabi-v7a.apk
+            jusoor-arm64-v8a.apk
+            jusoor-x86_64.apk
+          retention-days: 1
+
       - name: Publish public GitHub Release 'jusoor' with jusoor-<abi>.apk
+        if: ${{ inputs.publish != 'false' }}
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2.6.2
         with:
           # Semver tag pushes become the 'latest' release; main-push builds
