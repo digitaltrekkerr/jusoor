@@ -50,6 +50,16 @@ jobs:
 
       - run: melos bootstrap
 
+      # Gates run before anything is signed or assembled so a red tree costs
+      # minutes, not a full build. Flutter 3.50 reports every
+      # `package:flutter/material.dart` import as an info-level deprecation;
+      # that noise is expected and must never fail the run.
+      - name: Analyze
+        run: melos exec -- flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: melos test
+
       - name: Decode signing material
         env:
           JUSOOR_RELEASE_JKS_BASE64: ${{ secrets.JUSOOR_RELEASE_JKS_BASE64 }}
