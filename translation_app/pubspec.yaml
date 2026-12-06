@@ -1,5 +1,5 @@
 name: translation_app
-version: 0.1.15+2033
+version: 0.1.16+2034
 resolution: workspace
 
 publish_to: 'none'
@@ -16,7 +16,7 @@ dependencies:
   flutter_riverpod: ^3.3.1
   flutter_secure_storage: ^10.0.0
   shared_preferences: ^2.5.5
-  share_plus: ^12.0.2
+  share_plus: ^13.3.1
   image_picker: ^1.2.1
   path_provider: ^2.1.5
   receive_sharing_intent: ^1.9.0
@@ -36,7 +36,7 @@ dependencies:
   url_launcher: ^6.2.5
   http: ^1.2.0
   dio: ^5.4.0
-  package_info_plus: ^8.0.0
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:

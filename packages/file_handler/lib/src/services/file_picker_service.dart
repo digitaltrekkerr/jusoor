@@ -19,21 +19,19 @@ class FilePickerService {
   /// Returns a [PickedFile] containing the file's name, extension, and bytes
   /// when the user selects a file, or `null` if the user cancels the picker.
   Future<PickedFile?> pickFile() async {
-    final result = await FilePicker.pickFiles(
+    // file_picker 13 returns the picked file directly instead of a result
+    // wrapper, and reads the bytes lazily: the service asks for them, so a
+    // cancelled pick never pays for a copy it will not use.
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: supportedExtensions,
-      withData: true,
     );
+    if (file == null) return null;
 
-    if (result != null && result.files.isNotEmpty) {
-      final file = result.files.first;
-      return PickedFile(
-        name: file.name,
-        extension: file.extension ?? '',
-        bytes: file.bytes,
-      );
-    }
-
-    return null;
+    return PickedFile(
+      name: file.name,
+      extension: file.extension ?? '',
+      bytes: await file.readAsBytes(),
+    );
   }
 }
