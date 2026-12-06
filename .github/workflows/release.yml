@@ -88,6 +88,7 @@ jobs:
       - name: Build signed release APK
         working-directory: translation_app
         run: |
+          set -o pipefail
           LOG="$RUNNER_TEMP/release-build.log"
           flutter build apk --release --split-per-abi 2>&1 | tee "$LOG"
 
