@@ -688,7 +688,6 @@ class TranslationOverlayService :
             Handler(Looper.getMainLooper()).postDelayed({
                 performCapture()
             }, CONSENT_DISMISS_DELAY_MS)
-            Toast.makeText(this, "Screen capture enabled", Toast.LENGTH_SHORT).show()
         } else {
             Log.e(TAG, "MediaProjection permission denied")
             isScreenshotInProgress = false
